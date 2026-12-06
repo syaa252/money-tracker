@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="MONTRA — pencatat keuangan pribadi yang bisa digunakan secara offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MONTRA">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>MONTRA — Money Tracker</title>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--text:#172338;--muted:#718096;--line:#e5eaf2;--accent:#4968e8;--green:#13875b;--red:#d94b59;--shadow:0 8px 28px #1b2c4a0c}
+[data-theme=dark]{--bg:#0e1522;--panel:#172235;--text:#edf2fb;--muted:#a0aec0;--line:#2a3950;--accent:#8296ff;--green:#55d6a0;--red:#ff7884;--shadow:0 8px 28px #0003}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:22px 16px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);color:white;display:grid;place-items:center;font-weight:900;font-size:23px}.brand h1{font-size:21px;margin:0}.brand small{color:var(--muted)}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;background:var(--accent);color:white;font-weight:650}.btn-soft{background:var(--panel);color:var(--text);border:1px solid var(--line)}.btn-danger{background:#d94b59}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:var(--shadow);min-width:0}.panel h2{font-size:16px;margin:0 0 14px}.muted{color:var(--muted)}.balance-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.balance{border:1px solid var(--line);border-radius:13px;padding:13px}.balance b{display:block;font-size:19px;margin-top:5px;overflow-wrap:anywhere}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea,.filters input,.filters select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;outline:none}.field textarea{resize:vertical;min-height:70px}.type-switch{display:flex;gap:8px;margin-bottom:13px}.type-switch button{flex:1;background:var(--bg);color:var(--muted);border:1px solid var(--line)}.type-switch button.active{background:var(--accent);color:#fff;border-color:var(--accent)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.history{margin-top:14px}.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:9px;margin-bottom:12px}.filters input,.filters select{min-width:0}.tx{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}.tx:last-child{border-bottom:0}.dot{width:38px;height:38px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-weight:800}.txmain{flex:1;min-width:0}.txmain strong{display:block;overflow-wrap:anywhere}.txmain small{color:var(--muted)}.amount{font-weight:800;white-space:nowrap}.income{color:var(--green)}.expense{color:var(--red)}.txbuttons{display:flex;gap:5px}.txbuttons button{padding:7px 9px;font-size:12px}.empty{text-align:center;color:var(--muted);padding:28px 8px}.hidden{display:none!important}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.modal-back{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:5}.modal{width:min(430px,100%);background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px}.modal h3{margin:0 0 12px}.modal .field{margin:10px 0}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.wrap{padding:16px 12px 36px}.top{align-items:flex-start}.formgrid{gap:9px}.tx{gap:8px}.amount{font-size:13px}.txbuttons{flex-direction:column}}
+
+.report-controls{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.report-controls input,.report-controls select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:140px}
+.report-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.report-card{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}
+.report-card small{color:var(--muted);display:block}
+.report-card b{display:block;margin-top:5px;font-size:clamp(14px,2vw,19px);overflow-wrap:anywhere}
+.chart{display:flex;align-items:flex-end;gap:10px;height:180px;padding:12px 4px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.chart-col{flex:1;min-width:35px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.chart-bars{height:140px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.chart-bar{width:42%;min-width:8px;border-radius:5px 5px 0 0}
+.chart-bar.income{background:var(--green)}.chart-bar.expense{background:var(--red)}
+.chart-col small{font-size:10px;color:var(--muted);white-space:nowrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:9px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.breakdown{display:grid;gap:10px;margin-top:8px}
+.break-row{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;gap:9px;align-items:center;font-size:13px}
+.break-track{height:9px;background:var(--bg);border-radius:99px;overflow:hidden}
+.break-fill{height:100%;background:var(--accent);border-radius:99px}
+@media(max-width:520px){.report-cards{grid-template-columns:1fr}.break-row{grid-template-columns:90px 1fr auto}.chart{gap:6px}}
+
+
+.budget-progress{height:12px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.budget-progress>div{height:100%;background:var(--green);border-radius:99px}
+.goal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.goal-card{border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}
+.goal-card h3{font-size:15px;margin:0 0 5px;overflow-wrap:anywhere}
+.goal-card .field{margin-top:10px}
+.goal-card input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px}
+.goal-actions{display:flex;gap:7px;margin-top:9px}
+.goal-actions button{padding:8px 10px;font-size:12px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">M</div><div><h1>MONTRA</h1><small>Money Tracker</small></div></div>
+ <div class="actions" style="margin:0"><button class="btn-soft" id="themeBtn">🌙 Tema</button><button class="btn-soft" id="backupBtn">Backup</button></div>
+</header>
+<div class="grid">
+ <section class="panel">
+  <h2>Saldo per mata uang</h2><div id="balances" class="balance-list"></div>
+  <p class="note">Saldo tiap mata uang dihitung terpisah. MONTRA tidak menjumlahkan mata uang berbeda atau melakukan konversi otomatis.</p>
+ </section>
+ <section class="panel">
+  <h2 id="formTitle">Tambah transaksi</h2>
+  <div class="type-switch"><button id="incomeTab" class="active" type="button">Pemasukan</button><button id="expenseTab" type="button">Pengeluaran</button></div>
+  <form id="txForm">
+   <div class="formgrid">
+    <div class="field"><label>Jumlah</label><input id="amount" type="number" min="0.01" step="any" placeholder="Contoh: 50000" required></div>
+    <div class="field"><label>Mata uang</label><select id="currency"></select></div>
+    <div class="field full"><label id="categoryLabel">Kategori pemasukan (bisa ketik sendiri)</label><input id="category" list="categorySuggestions" placeholder="Contoh: Freelance, hadiah, uang saku" required><datalist id="categorySuggestions"></datalist></div>
+    <div class="field full"><label>Catatan (opsional)</label><textarea id="description" placeholder="Tambahkan keterangan transaksi..."></textarea></div>
+    <div class="field full"><label>Tanggal</label><input id="date" type="date" required></div>
+   </div>
+   <div class="actions"><button id="saveBtn" type="submit">Simpan transaksi</button><button id="cancelEdit" class="btn-soft hidden" type="button">Batal edit</button></div>
+  </form>
+ </section>
+</div>
+<section class="panel history">
+ <div class="section-head"><h2 style="margin:0 0 13px">Riwayat transaksi</h2><span class="muted" id="txCount"></span></div>
+ <div class="filters"><input id="search" placeholder="Cari kategori atau catatan..."><select id="typeFilter"><option value="all">Semua jenis</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select><select id="currencyFilter"><option value="all">Semua mata uang</option></select></div>
+ <div id="historyList"></div>
+</section>
+
+<section class="panel history">
+ <div class="section-head"><h2 style="margin:0 0 13px">Laporan keuangan</h2></div>
+ <div class="report-controls">
+  <input id="reportMonth" type="month" aria-label="Pilih bulan laporan">
+  <select id="reportCurrency" aria-label="Mata uang laporan"></select>
+ </div>
+ <div class="report-cards">
+  <div class="report-card"><small>Total pemasukan</small><b class="income" id="reportIncome">-</b></div>
+  <div class="report-card"><small>Total pengeluaran</small><b class="expense" id="reportExpense">-</b></div>
+  <div class="report-card"><small>Selisih bulan ini</small><b id="reportNet">-</b></div>
+ </div>
+ <h2 style="margin:20px 0 5px">Tren 6 bulan terakhir</h2>
+ <div id="reportChart" class="chart"></div>
+ <div class="legend"><span><i style="background:var(--green)"></i>Pemasukan</span><span><i style="background:var(--red)"></i>Pengeluaran</span></div>
+ <h2 style="margin:20px 0 8px">Pengeluaran berdasarkan kategori</h2>
+ <div id="reportBreakdown" class="breakdown"></div>
+ <p class="note">Laporan dihitung terpisah untuk mata uang yang dipilih. Tidak ada konversi antar mata uang.</p>
+</section>
+
+
+<section class="panel history">
+ <h2>Anggaran bulanan</h2>
+ <p class="muted" style="font-size:13px;margin-top:-7px">Tentukan batas pengeluaran untuk tiap bulan dan mata uang.</p>
+ <div class="formgrid">
+  <div class="field"><label>Bulan</label><input id="budgetMonth" type="month"></div>
+  <div class="field"><label>Mata uang</label><select id="budgetCurrency"></select></div>
+  <div class="field full"><label>Batas pengeluaran</label><input id="budgetAmount" type="number" min="0" step="any" placeholder="Contoh: 500000"></div>
+ </div>
+ <div class="actions"><button id="saveBudget" type="button">Simpan anggaran</button></div>
+ <div id="budgetSummary" style="margin-top:15px"></div>
+</section>
+<section class="panel history">
+ <h2>Target tabungan</h2>
+ <p class="muted" style="font-size:13px;margin-top:-7px">Buat target, lalu catat setiap kali lo menambahkan tabungan.</p>
+ <form id="goalForm">
+  <div class="formgrid">
+   <div class="field"><label>Nama target</label><input id="goalName" placeholder="Contoh: Beli laptop" required></div>
+   <div class="field"><label>Mata uang</label><select id="goalCurrency"></select></div>
+   <div class="field"><label>Target tabungan</label><input id="goalTarget" type="number" min="0.01" step="any" placeholder="Contoh: 4000000" required></div>
+   <div class="field"><label>Tabungan awal (opsional)</label><input id="goalSaved" type="number" min="0" step="any" placeholder="0"></div>
+  </div>
+  <div class="actions"><button type="submit">Tambah target</button></div>
+ </form>
+ <div id="goalList" class="goal-grid" style="margin-top:15px"></div>
+</section>
+
+<section class="panel history">
+ <div class="section-head"><h2 style="margin:0">Data & pengaturan</h2></div>
+ <div class="actions"><button class="btn-soft" id="exportBtn">Ekspor backup JSON</button><button class="btn-soft" id="importBtn">Impor backup JSON</button><button class="btn-danger" id="clearBtn">Hapus semua data</button><input id="importFile" class="hidden" type="file" accept="application/json"></div>
+ <p class="note">Data tersimpan di penyimpanan browser pada perangkat ini. Ekspor backup secara berkala. Jangan masukkan PIN, kata sandi, atau data rahasia rekening.</p>
+</section>
+</div>
+<div id="categoryModal" class="modal-back hidden"><div class="modal"><h3>Kategori tersimpan</h3><p class="muted">Kategori yang pernah lo ketik akan muncul sebagai saran. Menghapus saran tidak menghapus riwayat transaksi.</p><div class="field"><label>Jenis kategori</label><select id="manageType"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div><div id="categoryManageList"></div><div class="actions"><button class="btn-soft" id="closeCategoryModal">Tutup</button></div></div></div>
+<script>
+(()=>{
+const KEY='montra_v1_data';
+const defaultCurrencies=['IDR','USD','EUR','JPY','SGD','MYR','AUD','GBP'];
+let data={transactions:[],currencies:defaultCurrencies,theme:'light',customCategories:{income:[],expense:[]},budgets:{},goals:[]};
+let type='income',editingId=null;
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);data={...data,...d};data.transactions=Array.isArray(d.transactions)?d.transactions:[];data.currencies=Array.isArray(d.currencies)?d.currencies:defaultCurrencies;data.customCategories=d.customCategories||{income:[],expense:[]};data.budgets=d.budgets||{};data.goals=Array.isArray(d.goals)?d.goals:[];}}catch(e){alert('Data MONTRA gagal dibaca.');}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function money(n,c){try{return new Intl.NumberFormat('id-ID',{style:'currency',currency:c,maximumFractionDigits:2}).format(n)}catch{return Number(n).toLocaleString('id-ID')+' '+c}}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setTheme(){document.documentElement.dataset.theme=data.theme;$('themeBtn').textContent=data.theme==='dark'?'☀️ Tema':'🌙 Tema';}
+function addCurrency(c){c=String(c||'').trim().toUpperCase();if(/^[A-Z]{3}$/.test(c)&&!data.currencies.includes(c))data.currencies.push(c);}
+function renderCurrencies(){const used=[...new Set([...data.currencies,...data.transactions.map(t=>t.currency)])];$('currency').innerHTML=used.map(c=>`<option>${safe(c)}</option>`).join('');$('currencyFilter').innerHTML='<option value="all">Semua mata uang</option>'+used.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');}
+function categoryList(t){const defaults=t==='income'?['Uang saku','Hadiah','Bonus','Gaji']:['Makanan','Transportasi','Belanja','Pendidikan','Tagihan'];return [...new Set([...defaults,...(data.customCategories[t]||[]),...data.transactions.filter(x=>x.type===t).map(x=>x.category)])];}
+function renderSuggestions(){const cats=categoryList(type);$('categorySuggestions').innerHTML=cats.map(c=>`<option value="${safe(c)}"></option>`).join('');}
+function renderBalances(){const sums={};for(const t of data.transactions){sums[t.currency]=(sums[t.currency]||0)+(t.type==='income'?Number(t.amount):-Number(t.amount));}const currencies=[...new Set([...data.currencies,...Object.keys(sums)])];$('balances').innerHTML=currencies.map(c=>`<div class="balance"><span class="muted">${safe(c)}</span><b>${money(sums[c]||0,c)}</b></div>`).join('');}
+function renderHistory(){const q=$('search').value.toLowerCase(),tf=$('typeFilter').value,cf=$('currencyFilter').value;const arr=[...data.transactions].filter(t=>(tf==='all'||t.type===tf)&&(cf==='all'||t.currency===cf)&&(`${t.category} ${t.description||''}`).toLowerCase().includes(q)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.created-a.created);$('txCount').textContent=arr.length+' transaksi';$('historyList').innerHTML=arr.length?arr.map(t=>`<div class="tx"><div class="dot">${t.type==='income'?'↙':'↗'}</div><div class="txmain"><strong>${safe(t.category)}</strong><small>${safe(t.date)} · ${safe(t.currency)}${t.description?' · '+safe(t.description):''}</small></div><div class="amount ${t.type}">${t.type==='income'?'+':'−'}${money(Number(t.amount),t.currency)}</div><div class="txbuttons"><button class="btn-soft" data-edit="${t.id}">Edit</button><button class="btn-danger" data-delete="${t.id}">Hapus</button></div></div>`).join(''):'<div class="empty">Belum ada transaksi yang cocok.</div>';}
+function monthKey(d){return String(d||'').slice(0,7);}
+function shiftMonth(ym,delta){const [y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+delta,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function renderReports(){
+ const month=$('reportMonth').value||today().slice(0,7),currency=$('reportCurrency').value||data.currencies[0]||'IDR';
+ const rows=data.transactions.filter(t=>t.currency===currency&&monthKey(t.date)===month);
+ const inc=rows.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0);
+ const exp=rows.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0);
+ $('reportIncome').textContent=money(inc,currency);$('reportExpense').textContent=money(exp,currency);
+ $('reportNet').textContent=money(inc-exp,currency);$('reportNet').className=inc-exp>=0?'income':'expense';
+ const months=Array.from({length:6},(_,i)=>shiftMonth(month,i-5));
+ const totals=months.map(m=>{const a=data.transactions.filter(t=>t.currency===currency&&monthKey(t.date)===m);return {m,inc:a.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0),exp:a.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0)};});
+ const max=Math.max(1,...totals.flatMap(x=>[x.inc,x.exp]));
+ $('reportChart').innerHTML=totals.map(x=>`<div class="chart-col"><div class="chart-bars"><div class="chart-bar income" title="Pemasukan: ${safe(money(x.inc,currency))}" style="height:${x.inc/max*100}%"></div><div class="chart-bar expense" title="Pengeluaran: ${safe(money(x.exp,currency))}" style="height:${x.exp/max*100}%"></div></div><small>${x.m.slice(5)}</small></div>`).join('');
+ const cats={};rows.filter(t=>t.type==='expense').forEach(t=>cats[t.category]=(cats[t.category]||0)+Number(t.amount));
+ const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]),maxCat=Math.max(1,...sorted.map(x=>x[1]));
+ $('reportBreakdown').innerHTML=sorted.length?sorted.map(([name,value])=>`<div class="break-row"><span title="${safe(name)}">${safe(name)}</span><div class="break-track"><div class="break-fill" style="width:${value/maxCat*100}%"></div></div><strong>${safe(money(value,currency))}</strong></div>`).join(''):'<div class="empty">Belum ada pengeluaran pada bulan ini.</div>';
+}
+
+function fillMoneySelectors(){
+ const currencies=[...new Set([...data.currencies,...data.transactions.map(t=>t.currency),...data.goals.map(g=>g.currency)])];
+ ['budgetCurrency','goalCurrency'].forEach(id=>{const el=$(id),old=el.value;el.innerHTML=currencies.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');if(currencies.includes(old))el.value=old;});
+}
+function renderBudget(){
+ const month=$('budgetMonth').value||today().slice(0,7),currency=$('budgetCurrency').value||'IDR';
+ const key=month+'|'+currency,limit=Number(data.budgets[key]||0);
+ const spent=data.transactions.filter(t=>t.type==='expense'&&t.currency===currency&&monthKey(t.date)===month).reduce((s,t)=>s+Number(t.amount),0);
+ const remaining=limit-spent,percent=limit>0?Math.min(100,spent/limit*100):0;
+ $('budgetSummary').innerHTML=limit>0?`<div class="report-card"><small>Pengeluaran bulan ${safe(month)} · ${safe(currency)}</small><b>${money(spent,currency)} / ${money(limit,currency)}</b><div class="budget-progress"><div style="width:${percent}%;background:${spent>limit?'var(--red)':'var(--green)'}"></div></div><div class="${remaining>=0?'income':'expense'}" style="font-size:13px;font-weight:700">${remaining>=0?'Sisa anggaran: '+safe(money(remaining,currency)):'Melebihi anggaran: '+safe(money(Math.abs(remaining),currency))}</div></div>`:'<div class="empty">Belum ada anggaran untuk bulan dan mata uang ini.</div>';
+}
+function renderGoals(){
+ $('goalList').innerHTML=data.goals.length?data.goals.map(g=>{const target=Number(g.target)||0,saved=Number(g.saved)||0,pct=target>0?Math.min(100,saved/target*100):0;return `<div class="goal-card"><h3>${safe(g.name)}</h3><small class="muted">${safe(g.currency)}</small><div style="font-weight:800;margin-top:8px">${money(saved,g.currency)} <span class="muted" style="font-weight:400">/ ${money(target,g.currency)}</span></div><div class="budget-progress"><div style="width:${pct}%"></div></div><small class="muted">${pct.toFixed(1)}% tercapai</small>${saved>=target?'<p class="income" style="font-weight:700;margin:8px 0 0">Target tercapai!</p>':`<div class="field"><label>Tambah tabungan (${safe(g.currency)})</label><input type="number" min="0.01" step="any" id="contrib-${g.id}" placeholder="Jumlah"></div>`}<div class="goal-actions">${saved<target?`<button data-contribute="${g.id}">Tambah</button>`:''}<button class="btn-danger" data-goal-delete="${g.id}">Hapus</button></div></div>`;}).join(''):'<div class="empty" style="grid-column:1/-1">Belum ada target tabungan. Buat target pertama lo di atas!</div>';
+}
+
+function render(){
+ setTheme();renderCurrencies();fillMoneySelectors();renderBalances();renderSuggestions();renderHistory();renderBudget();renderGoals();
+ const rc=$('reportCurrency'),current=rc.value;const currencies=[...new Set([...data.currencies,...data.transactions.map(t=>t.currency)])];
+ rc.innerHTML=currencies.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');
+ rc.value=currencies.includes(current)?current:(currencies[0]||'IDR');renderReports();
+}
+function switchType(t){type=t;$('incomeTab').classList.toggle('active',t==='income');$('expenseTab').classList.toggle('active',t==='expense');$('categoryLabel').textContent=t==='income'?'Kategori pemasukan (bisa ketik sendiri)':'Kategori pengeluaran (bisa ketik sendiri)';renderSuggestions();}
+function resetForm(){editingId=null;$('txForm').reset();$('date').value=today();$('formTitle').textContent='Tambah transaksi';$('saveBtn').textContent='Simpan transaksi';$('cancelEdit').classList.add('hidden');switchType('income');}
+$('incomeTab').onclick=()=>switchType('income');$('expenseTab').onclick=()=>switchType('expense');
+$('txForm').onsubmit=e=>{e.preventDefault();const amount=Number($('amount').value),currency=$('currency').value,category=$('category').value.trim(),date=$('date').value;if(!(amount>0)||!category||!date)return;addCurrency(currency);if(!data.customCategories[type].includes(category))data.customCategories[type].push(category);const item={id:editingId||Date.now()+Math.random(),type,amount,currency,category,description:$('description').value.trim(),date,created:Date.now()};if(editingId){const i=data.transactions.findIndex(t=>t.id===editingId);if(i>=0)data.transactions[i]=item;}else data.transactions.push(item);save();resetForm();render();};
+$('cancelEdit').onclick=resetForm;
+$('historyList').onclick=e=>{const ed=e.target.dataset.edit,del=e.target.dataset.delete;if(ed){const t=data.transactions.find(x=>String(x.id)===ed);if(!t)return;editingId=t.id;switchType(t.type);$('amount').value=t.amount;addCurrency(t.currency);renderCurrencies();$('currency').value=t.currency;$('category').value=t.category;$('description').value=t.description||'';$('date').value=t.date;$('formTitle').textContent='Edit transaksi';$('saveBtn').textContent='Simpan perubahan';$('cancelEdit').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}if(del&&confirm('Hapus transaksi ini?')){data.transactions=data.transactions.filter(x=>String(x.id)!==del);save();render();}};
+['search','typeFilter','currencyFilter'].forEach(id=>$(id).addEventListener('input',renderHistory));
+$('reportMonth').value=today().slice(0,7);$('reportMonth').addEventListener('change',renderReports);$('reportCurrency').addEventListener('change',renderReports);
+
+$('budgetMonth').value=today().slice(0,7);
+$('budgetMonth').addEventListener('change',renderBudget);
+$('budgetCurrency').addEventListener('change',renderBudget);
+$('saveBudget').onclick=()=>{const month=$('budgetMonth').value,currency=$('budgetCurrency').value,amount=Number($('budgetAmount').value);if(!month||!(amount>0)){alert('Isi bulan dan batas anggaran yang valid.');return;}data.budgets[month+'|'+currency]=amount;save();renderBudget();alert('Anggaran berhasil disimpan.');};
+$('goalForm').onsubmit=e=>{e.preventDefault();const name=$('goalName').value.trim(),target=Number($('goalTarget').value),saved=Number($('goalSaved').value||0),currency=$('goalCurrency').value;if(!name||!(target>0)||saved<0){alert('Periksa nama dan jumlah target tabungan.');return;}data.goals.push({id:Date.now()+Math.random(),name,target,saved,currency});addCurrency(currency);save();$('goalForm').reset();render();};
+$('goalList').onclick=e=>{const add=e.target.dataset.contribute,del=e.target.dataset.goalDelete;if(add){const goal=data.goals.find(g=>String(g.id)===add);const input=$('contrib-'+add),value=Number(input&&input.value);if(!goal||!(value>0)){alert('Masukkan jumlah tabungan yang valid.');return;}goal.saved=Number(goal.saved)+value;save();renderGoals();}if(del&&confirm('Hapus target tabungan ini?')){data.goals=data.goals.filter(g=>String(g.id)!==del);save();renderGoals();}};
+
+$('themeBtn').onclick=()=>{data.theme=data.theme==='dark'?'light':'dark';save();setTheme();};
+function exportData(){const json=JSON.stringify(data,null,2),filename='MONTRA-backup-'+today()+'.json';if(window.AndroidBridge&&window.AndroidBridge.saveBackup){window.AndroidBridge.saveBackup(json,filename);return;}const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);}
+$('backupBtn').onclick=exportData;$('exportBtn').onclick=exportData;
+$('importBtn').onclick=()=>{if(window.AndroidBridge&&window.AndroidBridge.pickBackup){window.AndroidBridge.pickBackup();}else{$('importFile').click();}};
+function applyImportedBackup(raw){try{const d=JSON.parse(raw);if(!Array.isArray(d.transactions)||!Array.isArray(d.currencies))throw Error();if(confirm('Impor backup akan mengganti data MONTRA saat ini. Lanjutkan?')){data={...data,...d};data.customCategories=data.customCategories||{income:[],expense:[]};data.budgets=data.budgets||{};data.goals=Array.isArray(data.goals)?data.goals:[];save();render();alert('Backup berhasil diimpor.');}}catch{alert('File backup tidak valid.');}}
+window.onNativeBackupLoaded=applyImportedBackup;
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;applyImportedBackup(await f.text());e.target.value='';};
+$('clearBtn').onclick=()=>{if(confirm('Yakin hapus SEMUA transaksi dan kategori tersimpan? Sebaiknya ekspor backup dulu.')){data.transactions=[];data.customCategories={income:[],expense:[]};save();render();}};
+$('manageType').onchange=renderCategoryManager;
+function renderCategoryManager(){const t=$('manageType').value;const cats=data.customCategories[t]||[];$('categoryManageList').innerHTML=cats.length?cats.map((c,i)=>`<div class="tx"><div class="txmain">${safe(c)}</div><button class="btn-danger" data-cat="${i}">Hapus saran</button></div>`).join(''):'<p class="muted">Belum ada kategori tambahan.</p>';}
+$('categoryManageList').onclick=e=>{const i=e.target.dataset.cat;if(i===undefined)return;const t=$('manageType').value;data.customCategories[t].splice(Number(i),1);save();renderCategoryManager();renderSuggestions();};
+$('closeCategoryModal').onclick=()=>$('categoryModal').classList.add('hidden');
+$('date').value=today();$('budgetMonth').value=today().slice(0,7);load();render();resetForm();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Offline cache belum aktif:", err));
+  });
+}
+</script>
+</body>
+</html>
